@@ -1,39 +1,39 @@
 # 🧾 Sako – iPadOS
 
-**Sako-iPadOS** adalah aplikasi iPad yang membantu mencatat transaksi penjualan di kantin secara **offline**. Dirancang khusus untuk kemudahan dan efisiensi tanpa bergantung pada koneksi internet.
+**Sako-iPadOS** is an iPadOS application that helps record sales transactions in canteens **offline**. Specifically designed for convenience and efficiency without relying on an internet connection.
 
 <img src="https://github.com/user-attachments/assets/9e2d4e3c-6bba-4d01-9ef6-0bf78df49665" width="250px" alt="Sako Logo">
 
-## ✨ Fitur Unggulan
+## ✨ Key Features
 
-- 📊 **Pencatatan Penjualan Harian**  
-  Tambah transaksi dengan cepat dan akurat, lengkap dengan detail produk & jumlah penjualan.
+- 📊 **Daily Sales Recording**  
+  Quickly and accurately add transactions, complete with product details & sales quantity.
 
-- 📅 **Rekap Bulanan Otomatis**  
-  Pantau performa penjualan tiap bulan dalam tampilan yang ringkas dan informatif.
+- 📅 **Automatic Monthly Recap**  
+  Monitor sales performance each month in a concise and informative view.
 
-- 💾 **Data Lokal (100% Offline)**  
-  Semua data disimpan langsung di perangkat. Tidak butuh koneksi internet.
+- 💾 **Local Data (100% Offline)**  
+  All data is stored directly on the device. No internet connection required.
 
-- 🔍 **Pencarian & Filter Cerdas**  
-  Temukan transaksi atau produk dengan cepat menggunakan fitur pencarian dan filter berdasarkan tanggal.
+- 🔍 **Smart Search & Filter**  
+  Easily find transactions or products using the search feature and date-based filters.
 
-## 🚀 Teknologi
+## 🚀 Technology
 
-- **Swift**: Bahasa pemrograman utama untuk pengembangan aplikasi iOS.
-- **SwiftUI**: Framework deklaratif untuk membangun antarmuka pengguna.
-- **SwiftData**: Untuk manajemen data lokal dan persistensi.
-- **SwiftCharts**: Untuk menampilkan grafik statistik penjualan.
+- **Swift**: The primary programming language for iOS development.  
+- **SwiftUI**: Declarative framework for building user interfaces.  
+- **SwiftData**: For local data management and persistence.  
+- **SwiftCharts**: For displaying sales statistics in chart form.  
 
-## 📸 Tampilan Aplikasi
+## 📸 App Screenshots
 
 ![C8S1 - Experience Challenge - Ammar Sufyan - Sako App](https://github.com/user-attachments/assets/6f0b76e9-221b-4da6-8c5d-3ea58059fd41)
 
-## ✅ Persyaratan
+## ✅ Requirements
 
-- **Xcode 16.0** atau lebih baru.
-- **iOS 18.0** atau lebih baru.
+- **Xcode 16.0** or later  
+- **iOS 18.0** or later  
 
-## 📬 Kontak
+## 📬 Contact
 
-Dikembangkan oleh [Ammar Sufyan](https://github.com/ammarsufyan) - Team 5 (Morning). 
+Developed by [Ammar Sufyan](https://github.com/ammarsufyan) - Team 5 (Morning).  
