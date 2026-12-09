@@ -6,12 +6,13 @@ struct ConfirmationSalesView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var isSaving = false
-    
+    @State private var saveErrorMessage = ""
+    @State private var showSaveError = false
+
     let selectedDate: Date
     let selectedItems: [Products: Int]
     let onSave: () -> Void
-    
-    
+
     private var totalHarga: Int {
         selectedItems.reduce(0) { result, entry in
             let (product, quantity) = entry
@@ -21,78 +22,85 @@ struct ConfirmationSalesView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-                HStack {
-                    Button("Batal") { dismiss() }
-                        .foregroundColor(.blue)
-                    Spacer()
-                }
-                .padding(.horizontal)
-                .padding(.top)
-
-                Text("Konfirmasi Penjualan")
-                    .font(.system(size: 28, weight: .bold))
-                    .padding(.horizontal)
-                
-                List {
-                    ForEach(Array(selectedItems.keys), id: \.id) { product in
-                        let quantity = selectedItems[product] ?? 0
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(product.name)
-                                    .font(.headline)
-                                Text("Rp\(Int(product.price).formattedWithSeparator()) × \(quantity)")
-                                    .font(.subheadline)
-                                    .foregroundColor(.gray)
-                            }
-                            Spacer()
-                            Text("Rp\(Int(product.price * quantity).formattedWithSeparator())")
-                                .bold()
-                        }
-                        .padding(.vertical, 8)
-                    }
-                }
-                .padding(.horizontal,0.3)
-                .cornerRadius(16)
-            
-                HStack {
-                    Text("Total")
-                        .font(.title3)
-                        .bold()
-                    Spacer()
-                    Text("Rp\(totalHarga.formattedWithSeparator())")
-                        .font(.title2)
-                        .bold()
-
-                }
-                .padding(.horizontal)
-
-                Button {
-                    saveTransaction()
-                } label: {
-                    HStack {
-                        Spacer()
-                        if isSaving {
-                            ProgressView()
-                                .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                        } else {
-                            Text("Selesai")
-                                .font(.title2)
-                                .bold()
-                        }
-                        Spacer()
-                    }
-                    .padding()
-                    .background(Color.green)
-                    .foregroundColor(.white)
-                    .cornerRadius(12)
-                    .padding(.horizontal)
-                }
-                .disabled(isSaving)
+            HStack {
+                Button("Batal") { dismiss() }
+                    .foregroundStyle(.blue)
+                    .frame(minHeight: 44)
+                    .disabled(isSaving)
 
                 Spacer()
             }
-        .background(Color(.systemGray6))
+            .padding(.horizontal)
+            .padding(.top)
+
+            Text("Konfirmasi Penjualan")
+                .font(.title.bold())
+                .padding(.horizontal)
+
+            List {
+                ForEach(Array(selectedItems.keys), id: \.id) { product in
+                    let quantity = selectedItems[product] ?? 0
+                    HStack {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(product.name)
+                                .font(.headline)
+                            Text("Rp\(product.price.formattedWithSeparator()) × \(quantity)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
+
+                        Spacer()
+
+                        Text("Rp\((product.price * quantity).formattedWithSeparator())")
+                            .bold()
+                    }
+                    .padding(.vertical, 8)
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .padding(.horizontal)
+
+            HStack {
+                Text("Total")
+                    .font(.title3.bold())
+                Spacer()
+                Text("Rp\(totalHarga.formattedWithSeparator())")
+                    .font(.title2.bold())
+            }
+            .padding(.horizontal)
+
+            Button {
+                saveTransaction()
+            } label: {
+                HStack {
+                    Spacer()
+                    if isSaving {
+                        ProgressView()
+                            .tint(.white)
+                    } else {
+                        Text("Selesai")
+                            .font(.title2.bold())
+                    }
+                    Spacer()
+                }
+                .foregroundStyle(.white)
+                .padding()
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(Color.sakoGreen, in: .rect(cornerRadius: 12))
+                .padding(.horizontal)
+            }
+            .disabled(isSaving)
         }
+        .frame(maxWidth: 620)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground))
+        .alert("Gagal Menyimpan", isPresented: $showSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveErrorMessage)
+        }
+    }
 
     private func saveTransaction() {
         guard !isSaving else { return }
@@ -113,7 +121,8 @@ struct ConfirmationSalesView: View {
             onSave()
             dismiss()
         } catch {
-            print("Gagal menyimpan transaksi:", error.localizedDescription)
+            saveErrorMessage = error.localizedDescription
+            showSaveError = true
             isSaving = false
         }
     }

@@ -74,7 +74,7 @@ struct Provider: AppIntentTimelineProvider {
         )
         
         // Update the widget every 30 minutes
-        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 30, to: Date())!
+        let nextUpdate = Calendar.current.date(byAdding: .minute, value: 30, to: Date()) ?? Date().addingTimeInterval(30 * 60)
         return Timeline(entries: [entry], policy: .after(nextUpdate))
     }
     
@@ -175,27 +175,27 @@ struct SakoWidgetEntryView: View {
         VStack(alignment: .leading, spacing: 8) {
             // Total Pendapatan label
             Text("Total Pendapatan")
-                .font(.system(size: 16))
-                .foregroundColor(.gray)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
                 .minimumScaleFactor(0.8)
                 .lineLimit(1)
 
             // Revenue
             Text("Rp\(formattedPrice)")
-                .font(.system(size: 32, weight: .bold))
-                .foregroundColor(.black)
+                .font(.largeTitle.bold())
+                .foregroundStyle(.primary)
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
 
             // Percentage with arrow - show growth compared to previous month
             HStack(spacing: 4) {
                 Image(systemName: entry.revenue.growth >= 0 ? "arrow.up" : "arrow.down")
-                    .font(.system(size: 12))
-                    .foregroundColor(entry.revenue.growth >= 0 ? .green : .red)
+                    .font(.caption)
+                    .foregroundStyle(.primary)
                 
                 Text("Rp\(formattedGrowthAmount)(\(entry.revenue.growth >= 0 ? "+" : "-")\(formattedGrowth)%)")
-                    .font(.system(size: 12))
-                    .foregroundColor(entry.revenue.growth >= 0 ? .green : .red)
+                    .font(.caption)
+                    .foregroundStyle(.primary)
             }
             
             Spacer()
@@ -206,20 +206,19 @@ struct SakoWidgetEntryView: View {
                 
                 // Month at bottom right
                 Text(formattedMonth)
-                    .font(.system(size: 14))
-                    .foregroundColor(.gray)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
         .padding()
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .background(Color.white)
-        .cornerRadius(20)
         .overlay(
             // Move icon to top right
             Image("WidgetIcon")
                 .scaledToFit()
                 .frame(width: 28, height: 28)
-                .padding(16),
+                .padding(16)
+                .accessibilityHidden(true),
             alignment: .topTrailing
         )
     }
@@ -231,7 +230,7 @@ struct SakoWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: kind, intent: ConfigurationAppIntent.self, provider: Provider()) { entry in
             SakoWidgetEntryView(entry: entry)
-                .containerBackground(.clear, for: .widget)
+                .containerBackground(for: .widget) { Color(.systemBackground) }
         }
         .supportedFamilies([.systemMedium]) // Only use medium size
         .configurationDisplayName("Sako Revenue")

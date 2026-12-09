@@ -24,7 +24,8 @@ struct MonthlyRevenue: Codable {
     }
 }
 
-class WidgetDataManager {
+@MainActor
+final class WidgetDataManager {
     static let shared = WidgetDataManager()
     
     private let appGroupIdentifier = "group.ammarsufyan.Sako.sharedData"
@@ -72,9 +73,7 @@ class WidgetDataManager {
             if isCurrentMonth {
                 sharedDefaults.set(data, forKey: currentMonthKey)
             }
-            
-            sharedDefaults.synchronize()
-            
+
             // Trigger widget refresh
             #if os(iOS)
             WidgetCenter.shared.reloadAllTimelines()
@@ -146,4 +145,4 @@ extension WidgetDataManager {
         
         return getRevenueForMonth(sales: sales, date: previousMonthDate)
     }
-} 
+}

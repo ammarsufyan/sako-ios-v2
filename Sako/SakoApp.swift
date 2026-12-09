@@ -1,16 +1,14 @@
 import SwiftUI
 import SwiftData
-import TipKit
 
 @main
 struct SakoApp: App {
-    // Initialize WidgetDataManager when the app starts
     init() {
-        // Initialize WidgetDataManager
+        // Start the widget data manager so shared defaults are ready for the widget.
         _ = WidgetDataManager.shared
     }
-    
-    var sharedModelContainer: ModelContainer = {
+
+    let sharedModelContainer: ModelContainer = {
         let schema = Schema([
             Products.self,
             ProductsOnSales.self,

@@ -25,7 +25,7 @@ struct LineChartView: View {
                     x: .value("Minggu", item.week),
                     y: .value("Nilai", item.value)
                 )
-                .foregroundStyle(Color.green)
+                .foregroundStyle(Color.sakoChartLine)
                 .lineStyle(StrokeStyle(lineWidth: 2))
                 .opacity(selectedWeek == nil || item.week == selectedWeekData?.week ? 1 : 0.3)
                 
@@ -33,7 +33,7 @@ struct LineChartView: View {
                     x: .value("Minggu", item.week),
                     y: .value("Nilai", item.value)
                 )
-                .foregroundStyle(Color.green)
+                .foregroundStyle(Color.sakoChartLine)
                 .symbolSize(30)
                 .opacity(selectedWeek == nil || item.week == selectedWeekData?.week ? 1 : 0.3)
                 
@@ -47,16 +47,16 @@ struct LineChartView: View {
                     .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 2) {
                             Text("Pendapatan")
-                                .font(.system(size: 14, weight: .medium))
-                            Text("Rp\(formatPrice(item.value))")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.subheadline.weight(.medium))
+                            Text("Rp\(item.value.formattedWithSeparator())")
+                                .font(.callout.weight(.semibold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .background(
                             RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.green)
+                                .fill(Color.sakoGreen)
                         )
                     }
                 }
@@ -85,27 +85,20 @@ struct LineChartView: View {
                             Text("Rp\(roundedMillions) Juta")
                         }
                     }
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(.primary)
                 }
             }
         }
         .chartXAxis {
-            AxisMarks { value in
+            AxisMarks { _ in
                 AxisGridLine()
                     .foregroundStyle(Color.gray.opacity(0.5))
                 AxisValueLabel()
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(.primary)
             }
         }
         .frame(height: 150)
         .chartLegend(.hidden)
-    }
-    
-    private func formatPrice(_ value: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.groupingSeparator = "."
-        return formatter.string(from: NSNumber(value: value)) ?? "0"
     }
 }
 
@@ -126,7 +119,7 @@ struct BarChartView: View {
                     x: .value("Minggu", item.week),
                     y: .value("Nilai", item.value)
                 )
-                .foregroundStyle(Color.green)
+                .foregroundStyle(Color.sakoChartLine)
                 .lineStyle(StrokeStyle(lineWidth: 2))
                 .opacity(selectedWeek == nil || item.week == selectedWeekData?.week ? 1 : 0.3)
                 
@@ -140,16 +133,16 @@ struct BarChartView: View {
                     .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         VStack(spacing: 2) {
                             Text("Pesanan")
-                                .font(.system(size: 14, weight: .medium))
+                                .font(.subheadline.weight(.medium))
                             Text("\(item.value)")
-                                .font(.system(size: 16, weight: .semibold))
+                                .font(.callout.weight(.semibold))
                         }
-                        .foregroundColor(.white)
+                        .foregroundStyle(.white)
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
                         .background(
                             RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.green)
+                                .fill(Color.sakoGreen)
                         )
                     }
                 }
@@ -157,19 +150,19 @@ struct BarChartView: View {
         }
         .chartXSelection(value: $selectedWeek.animation(nil))
         .chartYAxis {
-            AxisMarks(position: .leading) { value in
+            AxisMarks(position: .leading) { _ in
                 AxisGridLine()
                     .foregroundStyle(Color.gray.opacity(0.5))
                 AxisValueLabel()
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(.primary)
             }
         }
         .chartXAxis {
-            AxisMarks { value in
+            AxisMarks { _ in
                 AxisGridLine()
                     .foregroundStyle(Color.gray.opacity(0.5))
                 AxisValueLabel()
-                    .foregroundStyle(Color.black)
+                    .foregroundStyle(.primary)
             }
         }
         .frame(height: 150)

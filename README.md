@@ -1,6 +1,6 @@
-# 🧾 Sako – iPadOS
+# 🧾 Sako – iOS & iPadOS
 
-**Sako-iPadOS** is an iPadOS application that helps record sales transactions **offline**. Specifically designed for convenience and efficiency without relying on an internet connection.
+**Sako** is an iPhone and iPad application that helps record sales transactions **offline**. Specifically designed for convenience and efficiency without relying on an internet connection.
 
 <img src="https://github.com/user-attachments/assets/9e2d4e3c-6bba-4d01-9ef6-0bf78df49665" width="250px" alt="Sako Logo">
 
@@ -31,8 +31,9 @@
 
 ## ✅ Requirements
 
-- **Xcode 16.0** or later  
-- **iOS 18.0** or later  
+- **Xcode 26.0** or later
+- **iOS 17.0** or later
+- **iPadOS 17.0** or later
 
 ## 📬 Contact
 

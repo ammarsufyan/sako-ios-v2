@@ -3,17 +3,20 @@ import SwiftData
 
 struct ProductCardView: View {
     @Query private var products: [Products]
-    
+
     @Bindable var product: Products
 
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var isExpanded = false
     @State private var editedName: String = ""
     @State private var priceInput: String = ""
     @State private var formattedPrice: String = ""
-    @State private var nameError: String? = nil
-    @State private var priceError: String? = nil
+    @State private var nameError: String?
+    @State private var priceError: String?
+    @State private var saveErrorMessage = ""
+    @State private var showSaveError = false
 
     private var canSave: Bool {
         nameError == nil && priceError == nil
@@ -26,23 +29,27 @@ struct ProductCardView: View {
         return trimmedName != originalName || priceInput != originalPrice
     }
 
+    private var expandAnimation: Animation? {
+        reduceMotion ? nil : .easeInOut(duration: 0.4)
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(product.name)
                         .font(.headline)
-                        .foregroundColor(.black)
+                        .foregroundStyle(.primary)
 
                     Text(product.price.formatPrice())
                         .font(.subheadline)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.secondary)
                 }
 
                 Spacer()
 
                 Button {
-                    withAnimation(.easeInOut(duration: 0.4)) {
+                    withAnimation(expandAnimation) {
                         isExpanded.toggle()
                         editedName = product.name
                         priceInput = String(product.price)
@@ -52,19 +59,20 @@ struct ProductCardView: View {
                     }
                 } label: {
                     Text("Ubah")
-                        .font(.system(size: 16))
-                        .foregroundColor(.blue)
+                        .font(.body)
+                        .foregroundStyle(.blue)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
                 }
             }
             .padding(16)
-            .background(Color.white)
 
             if isExpanded {
                 VStack(alignment: .leading, spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Nama Produk")
                             .font(.caption)
-                            .foregroundColor(.black)
+                            .foregroundStyle(.primary)
 
                         TextField("Masukkan nama produk", text: $editedName)
                             .autocorrectionDisabled()
@@ -76,24 +84,24 @@ struct ProductCardView: View {
                         if let error = nameError {
                             Text(error)
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundStyle(Color.sakoDangerText)
                         }
 
                         Text("Maksimal 25 karakter")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundStyle(.secondary)
                     }
 
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Harga Produk")
                             .font(.caption)
-                            .foregroundColor(.black)
+                            .foregroundStyle(.primary)
 
                         TextField("Masukkan harga", text: $formattedPrice)
                             .autocorrectionDisabled()
                             .keyboardType(.numberPad)
                             .textFieldStyle(.roundedBorder)
-                            .onChange(of: formattedPrice) { oldValue, newValue in
+                            .onChange(of: formattedPrice) { _, newValue in
                                 let filtered = newValue.filter { $0.isNumber }
                                 priceInput = filtered
 
@@ -109,27 +117,25 @@ struct ProductCardView: View {
                         if let error = priceError {
                             Text(error)
                                 .font(.caption)
-                                .foregroundColor(.red)
+                                .foregroundStyle(Color.sakoDangerText)
                         }
 
                         Text("Hanya angka")
                             .font(.caption)
-                            .foregroundColor(.gray)
+                            .foregroundStyle(.secondary)
                     }
 
                     HStack(spacing: 12) {
                         Button {
-                            withAnimation(.easeInOut(duration: 0.4)) {
+                            withAnimation(expandAnimation) {
                                 isExpanded = false
                             }
                         } label: {
                             Text("Batal")
                                 .font(.headline)
-                                .foregroundColor(.blue)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(Color.white)
-                                .cornerRadius(12)
+                                .foregroundStyle(.blue)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 12))
                         }
 
                         Button {
@@ -139,25 +145,33 @@ struct ProductCardView: View {
                         } label: {
                             Text("Simpan")
                                 .font(.headline)
-                                .foregroundColor(.white)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(hasChanges && canSave ? Color.blue : Color.gray.opacity(0.4))
-                                .cornerRadius(12)
+                                .foregroundStyle(canSave ? Color.white : Color.secondary)
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .background(canSave ? Color.sakoGreen : Color(.systemFill), in: .rect(cornerRadius: 12))
                         }
                         .disabled(!hasChanges || !canSave)
                     }
                 }
                 .padding(16)
-                .background(Color(.systemGray6))
-                .transition(.opacity.combined(with: .scale(scale: 0.95)))
+                .background(Color(.tertiarySystemGroupedBackground))
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.95)))
             }
         }
-        .animation(.easeInOut(duration: 0.4), value: isExpanded)
-        .cornerRadius(16)
-        .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+        .animation(expandAnimation, value: isExpanded)
+        .background(Color(.secondarySystemGroupedBackground))
+        .clipShape(.rect(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .stroke(Color(.separator), lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.06), radius: 4, x: 0, y: 2)
         .padding(.horizontal, 4)
         .padding(.vertical, 3)
+        .alert("Gagal Menyimpan", isPresented: $showSaveError) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveErrorMessage)
+        }
     }
 
     @discardableResult
@@ -173,11 +187,22 @@ struct ProductCardView: View {
     }
 
     private func saveChanges() {
+        let oldName = product.name
+        let oldPrice = product.price
+
         product.name = editedName.trimmingCharacters(in: .whitespacesAndNewlines)
         product.price = Int(priceInput) ?? 0
-        try? context.save()
-        withAnimation {
-            isExpanded = false
+
+        do {
+            try context.save()
+            withAnimation(expandAnimation) {
+                isExpanded = false
+            }
+        } catch {
+            product.name = oldName
+            product.price = oldPrice
+            saveErrorMessage = error.localizedDescription
+            showSaveError = true
         }
     }
 }

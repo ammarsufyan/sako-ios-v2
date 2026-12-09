@@ -2,14 +2,12 @@ import SwiftUI
 import SwiftData
 
 struct ProductListView: View {
-    @Query var products: [Products]
-    
-    @Environment(\.dismiss) var dismiss
+    @Query private var products: [Products]
 
     @State private var showTambahProduk = false
     @State private var searchText = ""
 
-    var filteredProducts: [Products] {
+    private var filteredProducts: [Products] {
         searchText.isEmpty ? products : products.filter {
             $0.name.localizedCaseInsensitiveContains(searchText)
         }
@@ -23,49 +21,48 @@ struct ProductListView: View {
                 Button {
                     showTambahProduk = true
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "plus")
-                        Text("Tambah")
-                    }
+                    Label("Tambah", systemImage: "plus")
+                        .frame(minHeight: 44)
                 }
-                .foregroundColor(.blue)
+                .foregroundStyle(.blue)
             }
             .padding(.horizontal)
             .padding(.top, 8)
 
             VStack(alignment: .leading, spacing: 12) {
                 Text("Kelola Produk")
-                    .font(.system(size: 28, weight: .bold))
+                    .font(.title.bold())
                     .padding(.horizontal)
-                
+
                 HStack {
                     Image(systemName: "magnifyingglass")
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+
                     TextField("Cari produk...", text: $searchText)
                         .autocorrectionDisabled()
+                        .submitLabel(.search)
                 }
                 .padding(10)
-                .background(Color(.systemGray5))
-                .cornerRadius(12)
+                .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 12))
                 .padding(.horizontal)
             }
-            .background(Color(.systemGray6))
-            
+
             if filteredProducts.isEmpty {
                 VStack(spacing: 12) {
                     Image(systemName: "shippingbox.fill")
                         .resizable()
                         .scaledToFit()
                         .frame(width: 80, height: 80)
-                        .foregroundColor(.gray)
-                    
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+
                     Text("Belum ada produk")
                         .font(.headline)
                         .multilineTextAlignment(.center)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color(.systemGray6))
             } else {
                 ScrollView {
                     LazyVStack(spacing: 12) {
@@ -75,19 +72,20 @@ struct ProductListView: View {
                     }
                     .padding()
                 }
-                .background(Color(.systemGray6))
             }
         }
-        .background(Color(.systemGray6))
+        .frame(maxWidth: 860)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground))
         .sheet(isPresented: $showTambahProduk) {
             AddProductView()
                 .presentationDetents([.large])
         }
-        .navigationBarBackButtonHidden(true)
     }
 }
 
 // MARK: - Preview
 #Preview {
     ProductListView()
+        .modelContainer(for: [Products.self, ProductsOnSales.self, Sales.self], inMemory: true)
 }

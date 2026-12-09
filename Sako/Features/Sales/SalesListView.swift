@@ -2,25 +2,18 @@ import SwiftUI
 import SwiftData
 
 struct SalesListView: View {
-    @Query var sales: [Sales]
-    
-    @Environment(\.dismiss) var dismiss
-    
+    @Query private var sales: [Sales]
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     @State private var selectedDate: Date = Date()
     @State private var showTambahPenjualan = false
     @State private var searchText: String = ""
 
-    private var dateFormatter: DateFormatter {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "dd/MM/yyyy"
-        return formatter
-    }
-
     private var totalPenjualan: Int {
         filteredSales.reduce(0) { $0 + $1.totalPrice }
-        
     }
-    
+
     private var filteredSales: [Sales] {
         sales.filter { sale in
             let isSameDate = Calendar.current.isDate(sale.date, inSameDayAs: selectedDate)
@@ -37,67 +30,20 @@ struct SalesListView: View {
                 Button {
                     showTambahPenjualan = true
                 } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "plus")
-                        Text("Tambah")
-                    }
+                    Label("Tambah", systemImage: "plus")
+                        .frame(minHeight: 44)
                 }
-                .foregroundColor(.blue)
+                .foregroundStyle(.blue)
             }
             .padding(.horizontal)
 
             Text("Kelola Penjualan")
-                .font(.system(size: 28, weight: .bold))
+                .font(.title.bold())
                 .padding(.horizontal)
 
-            HStack(spacing: 12) {
-                DatePicker(
-                    "",
-                    selection: $selectedDate,
-                    in: ...Date(),
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.compact)
-                .labelsHidden()
-                .tint(.blue)
-                .environment(\.locale, Locale(identifier: "id_ID"))
+            filterBar
 
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.gray)
-                    TextField("Cari pesanan...", text: $searchText)
-                        .autocorrectionDisabled()
-                        .font(.callout)
-                }
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-                .background(Color(.systemGray5))
-                .cornerRadius(12)
-            }
-            .padding(.horizontal)
-
-            HStack(alignment: .center, spacing: 12) {
-                Image(systemName: "dollarsign.circle.fill")
-                    .foregroundColor(.white)
-                    .font(.title2)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Total Pendapatan")
-                        .font(.headline)
-                        .foregroundColor(.white)
-                    
-                    Text("Rp\(Int(totalPenjualan).formattedWithSeparator())")
-                        .font(.system(size: 28, weight: .bold))
-                        .foregroundColor(.white)
-  
-                }
-
-                Spacer()
-            }
-            .padding()
-            .background(Color.green)
-            .cornerRadius(12)
-            .padding(.horizontal)
+            totalCard
 
             if filteredSales.isEmpty {
                 VStack(spacing: 12) {
@@ -105,11 +51,13 @@ struct SalesListView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 80, height: 80)
-                        .foregroundColor(.gray)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
 
-                    Text("Belum ada penjualan untuk tanggal ini.")
+                    Text(searchText.isEmpty ? "Belum ada penjualan untuk tanggal ini." : "Pesanan tidak ditemukan.")
                         .font(.callout)
-                        .foregroundColor(.gray)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -120,22 +68,99 @@ struct SalesListView: View {
                             .listRowBackground(Color.clear)
                     }
                 }
-                .foregroundColor(Color(.systemGray6))
                 .listStyle(.plain)
+                .scrollContentBackground(.hidden)
             }
-
-            Spacer()
         }
-        .background(Color(.systemGray6))
+        .frame(maxWidth: 860)
+        .frame(maxWidth: .infinity)
+        .background(Color(.systemGroupedBackground))
         .sheet(isPresented: $showTambahPenjualan) {
             AddSalesView(selectedDate: selectedDate)
                 .presentationDetents([.large])
         }
-        .navigationBarBackButtonHidden(true)
+    }
+
+    @ViewBuilder
+    private var filterBar: some View {
+        if horizontalSizeClass == .compact {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    datePicker
+                    Spacer(minLength: 0)
+                }
+
+                searchField
+            }
+            .padding(.horizontal)
+        } else {
+            HStack(spacing: 12) {
+                datePicker
+                searchField
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    private var datePicker: some View {
+        DatePicker(
+            "Tanggal",
+            selection: $selectedDate,
+            in: ...Date(),
+            displayedComponents: .date
+        )
+        .datePickerStyle(.compact)
+        .labelsHidden()
+        .environment(\.locale, Locale(identifier: "id_ID"))
+        .fixedSize()
+    }
+
+    private var searchField: some View {
+        HStack {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+
+            TextField("Cari pesanan...", text: $searchText)
+                .autocorrectionDisabled()
+                .font(.callout)
+                .submitLabel(.search)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 10)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 12))
+    }
+
+    private var totalCard: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "dollarsign.circle.fill")
+                .foregroundStyle(.white)
+                .font(.title2)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Total Pendapatan")
+                    .font(.headline)
+                    .foregroundStyle(.white)
+
+                Text("Rp\(totalPenjualan.formattedWithSeparator())")
+                    .font(.title.bold())
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+
+            Spacer()
+        }
+        .padding()
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.sakoGreen, in: .rect(cornerRadius: 12))
+        .padding(.horizontal)
     }
 }
 
 // MARK: - Preview
 #Preview {
     SalesListView()
+        .modelContainer(for: [Products.self, ProductsOnSales.self, Sales.self], inMemory: true)
 }

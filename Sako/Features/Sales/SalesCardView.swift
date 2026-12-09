@@ -1,9 +1,10 @@
 import SwiftUI
-import Foundation
 
 struct SalesCardView: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     @State private var showAllItems = false
-    
+
     let sale: Sales
     let index: Int
 
@@ -12,48 +13,47 @@ struct SalesCardView: View {
             HStack {
                 Text("Pesanan \(index + 1)")
                     .font(.headline)
-                    .foregroundColor(.black)
+                    .foregroundStyle(.primary)
 
                 Spacer()
 
-                Text("Rp\(Int(sale.totalPrice).formattedWithSeparator())")
+                Text("Rp\(sale.totalPrice.formattedWithSeparator())")
                     .font(.headline)
-                    .foregroundColor(.black)
+                    .foregroundStyle(.primary)
             }
-                
+
             ForEach(showAllItems ? sale.items : Array(sale.items.prefix(3)), id: \.id) { item in
                 HStack {
                     Text(item.product.name)
-                        .foregroundColor(.black)
+                        .foregroundStyle(.primary)
                     Spacer()
                     Text("\(item.quantity)x")
-                        .foregroundColor(.black)
+                        .foregroundStyle(.primary)
                 }
             }
 
             if sale.items.count > 3 {
-                Button(action: {
-                    withAnimation(.easeInOut(duration: 0.3)) {
+                Button {
+                    withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.3)) {
                         showAllItems.toggle()
                     }
-                }) {
-                    HStack() {
+                } label: {
+                    HStack {
                         Spacer()
                         Text(showAllItems ? "Lihat lebih sedikit" : "Lihat lebih banyak")
-                            .font(.subheadline)
-                            .fontWeight(.medium)
-                        
+                            .font(.subheadline.weight(.medium))
+
                         Image(systemName: showAllItems ? "chevron.up" : "chevron.down")
                             .font(.caption)
                     }
-                    .foregroundColor(.green)
-                    .padding(.vertical, 8)
+                    .foregroundStyle(Color.sakoSuccessText)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
                 }
             }
         }
         .padding()
-        .background(Color(.white))
-        .cornerRadius(12)
-        .padding(.horizontal, 0)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 12))
     }
 }

@@ -4,29 +4,39 @@ struct MonthYearPicker: UIViewControllerRepresentable {
     @Binding var selectedDate: Date
 
     func makeUIViewController(context: Context) -> UIViewController {
-        let vc = UIViewController()
+        let controller = UIViewController()
+        controller.view.backgroundColor = .clear
+
         let picker = UIDatePicker()
-
-        picker.datePickerMode = .yearAndMonth
+        if #available(iOS 17.4, *) {
+            picker.datePickerMode = .yearAndMonth
+        } else {
+            // Month-only wheels exist from iOS 17.4; the date wheel keeps the picker usable below that.
+            picker.datePickerMode = .date
+        }
         picker.preferredDatePickerStyle = .wheels
-        
-        // Menonaktifkan tanggal masa depan
         picker.maximumDate = Date()
-        
-        picker.addTarget(context.coordinator, action: #selector(Coordinator.dateChanged(_:)), for: .valueChanged)
         picker.date = selectedDate
+        picker.locale = Locale(identifier: "id_ID")
+        picker.addTarget(context.coordinator, action: #selector(Coordinator.dateChanged(_:)), for: .valueChanged)
 
-        vc.view.addSubview(picker)
+        context.coordinator.picker = picker
+
+        controller.view.addSubview(picker)
         picker.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            picker.centerXAnchor.constraint(equalTo: vc.view.centerXAnchor),
-            picker.centerYAnchor.constraint(equalTo: vc.view.centerYAnchor)
+            picker.leadingAnchor.constraint(equalTo: controller.view.leadingAnchor),
+            picker.trailingAnchor.constraint(equalTo: controller.view.trailingAnchor),
+            picker.centerYAnchor.constraint(equalTo: controller.view.centerYAnchor)
         ])
 
-        return vc
+        return controller
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        guard let picker = context.coordinator.picker, picker.date != selectedDate else { return }
+        picker.date = selectedDate
+    }
 
     func makeCoordinator() -> Coordinator {
         Coordinator($selectedDate)
@@ -34,6 +44,7 @@ struct MonthYearPicker: UIViewControllerRepresentable {
 
     class Coordinator: NSObject {
         var selectedDate: Binding<Date>
+        weak var picker: UIDatePicker?
 
         init(_ selectedDate: Binding<Date>) {
             self.selectedDate = selectedDate
