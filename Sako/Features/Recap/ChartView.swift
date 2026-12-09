@@ -8,6 +8,28 @@ struct WeeklyData: Identifiable {
     let value: Int
 }
 
+struct ChartValueTooltip: View {
+    let title: String
+    let value: String
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(title)
+                .font(.subheadline.weight(.medium))
+            Text(value)
+                .font(.callout.weight(.semibold))
+        }
+        .foregroundStyle(.white)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(Color.sakoGreen)
+        )
+        .fixedSize()
+    }
+}
+
 struct LineChartView: View {
     var data: [WeeklyData]
     @State private var selectedWeek: String?
@@ -25,17 +47,15 @@ struct LineChartView: View {
                     x: .value("Minggu", item.week),
                     y: .value("Nilai", item.value)
                 )
-                .foregroundStyle(Color.sakoChartLine)
+                .foregroundStyle(weekColor(for: item))
                 .lineStyle(StrokeStyle(lineWidth: 2))
-                .opacity(selectedWeek == nil || item.week == selectedWeekData?.week ? 1 : 0.3)
                 
                 PointMark(
                     x: .value("Minggu", item.week),
                     y: .value("Nilai", item.value)
                 )
-                .foregroundStyle(Color.sakoChartLine)
+                .foregroundStyle(weekColor(for: item))
                 .symbolSize(30)
-                .opacity(selectedWeek == nil || item.week == selectedWeekData?.week ? 1 : 0.3)
                 
                 // Annotation for selected point
                 if let selectedData = selectedWeekData, selectedData.week == item.week {
@@ -43,20 +63,16 @@ struct LineChartView: View {
                         x: .value("Minggu", item.week),
                         y: .value("Nilai", item.value)
                     )
-                    .opacity(0)
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        VStack(spacing: 2) {
-                            Text("Pendapatan")
-                                .font(.subheadline.weight(.medium))
-                            Text("Rp\(item.value.formattedWithSeparator())")
-                                .font(.callout.weight(.semibold))
-                        }
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.sakoGreen)
+                    .foregroundStyle(.clear)
+                    .symbolSize(0)
+                    .annotation(
+                        position: .top,
+                        spacing: 6,
+                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+                    ) {
+                        ChartValueTooltip(
+                            title: "Pendapatan",
+                            value: "Rp\(item.value.formattedWithSeparator())"
                         )
                     }
                 }
@@ -100,6 +116,13 @@ struct LineChartView: View {
         .frame(height: 150)
         .chartLegend(.hidden)
     }
+
+    private func weekColor(for item: WeeklyData) -> Color {
+        if selectedWeek == nil || item.week == selectedWeekData?.week {
+            return Color.sakoChartLine
+        }
+        return Color.sakoChartLine.opacity(0.3)
+    }
 }
 
 struct BarChartView: View {
@@ -119,9 +142,8 @@ struct BarChartView: View {
                     x: .value("Minggu", item.week),
                     y: .value("Nilai", item.value)
                 )
-                .foregroundStyle(Color.sakoChartLine)
+                .foregroundStyle(weekColor(for: item))
                 .lineStyle(StrokeStyle(lineWidth: 2))
-                .opacity(selectedWeek == nil || item.week == selectedWeekData?.week ? 1 : 0.3)
                 
                 // Annotation for selected bar
                 if let selectedData = selectedWeekData, selectedData.week == item.week {
@@ -129,20 +151,16 @@ struct BarChartView: View {
                         x: .value("Minggu", item.week),
                         y: .value("Nilai", item.value)
                     )
-                    .opacity(0)
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        VStack(spacing: 2) {
-                            Text("Pesanan")
-                                .font(.subheadline.weight(.medium))
-                            Text("\(item.value)")
-                                .font(.callout.weight(.semibold))
-                        }
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color.sakoGreen)
+                    .foregroundStyle(.clear)
+                    .symbolSize(0)
+                    .annotation(
+                        position: .top,
+                        spacing: 6,
+                        overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
+                    ) {
+                        ChartValueTooltip(
+                            title: "Pesanan",
+                            value: "\(item.value)"
                         )
                     }
                 }
@@ -167,5 +185,12 @@ struct BarChartView: View {
         }
         .frame(height: 150)
         .chartLegend(.hidden)
+    }
+
+    private func weekColor(for item: WeeklyData) -> Color {
+        if selectedWeek == nil || item.week == selectedWeekData?.week {
+            return Color.sakoChartLine
+        }
+        return Color.sakoChartLine.opacity(0.3)
     }
 }

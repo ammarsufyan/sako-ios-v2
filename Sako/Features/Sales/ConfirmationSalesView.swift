@@ -89,12 +89,15 @@ struct ConfirmationSalesView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(Color.sakoGreen, in: .rect(cornerRadius: 12))
                 .padding(.horizontal)
+                .padding(.bottom, 16)
             }
             .disabled(isSaving)
         }
-        .frame(maxWidth: 620)
+        .frame(maxWidth: 760)
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
+        .frame(idealWidth: 700, maxWidth: 760, idealHeight: 480, maxHeight: 600)
+        .contentSizedSheet()
         .alert("Gagal Menyimpan", isPresented: $showSaveError) {
             Button("OK", role: .cancel) {}
         } message: {

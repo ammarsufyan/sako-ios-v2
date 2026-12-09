@@ -112,6 +112,8 @@ struct AddSalesView: View {
         .frame(maxWidth: 860)
         .frame(maxWidth: .infinity)
         .background(Color(.systemGroupedBackground))
+        .frame(idealWidth: 700, maxWidth: 760, idealHeight: 640, maxHeight: 760)
+        .contentSizedSheet()
         .animation(reduceMotion ? nil : .easeInOut, value: totalItems)
         .sheet(isPresented: $showConfirmationSheet) {
             ConfirmationSalesView(

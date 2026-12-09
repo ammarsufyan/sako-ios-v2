@@ -77,7 +77,6 @@ struct SalesListView: View {
         .background(Color(.systemGroupedBackground))
         .sheet(isPresented: $showTambahPenjualan) {
             AddSalesView(selectedDate: selectedDate)
-                .presentationDetents([.large])
         }
     }
 
